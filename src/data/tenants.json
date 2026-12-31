@@ -3,5 +3,10 @@
     "slug": "topicus",
     "venue": "[Tên nhà hàng, địa chỉ]",
     "datetime": "2027-01-29T18:00"
+  },
+  {
+    "slug": "cu-chi",
+    "venue": "1 Đ. Tỉnh Lộ 15, Ấp 1A, Phú Hòa Đông, Hồ Chí Minh 70000, Vietnam",
+    "datetime": "2027-01-01T19:00"
   }
 ]
