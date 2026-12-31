@@ -1,18 +1,5 @@
-// Procedural Web Audio API soundscape inspired by Vietnamese pentatonic dan tranh & Tet celebrations.
+// Procedural Web Audio API sound effects for the Tet celebration.
 // Sound effects only; background music comes from the YouTube player.
-
-const PENTATONIC_HZ = [
-  261.63, // C4
-  293.66, // D4
-  329.63, // E4
-  392.0,  // G4
-  440.0,  // A4
-  523.25, // C5
-  587.33, // D5
-  659.25, // E5
-  783.99, // G5
-  880.0,  // A5
-];
 
 class TetSoundEngine {
   private ctx: AudioContext | null = null;
@@ -33,10 +20,6 @@ class TetSoundEngine {
       void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
-  }
-
-  public isEnabled(): boolean {
-    return this.enabled;
   }
 
   public setEnabled(next: boolean): void {
