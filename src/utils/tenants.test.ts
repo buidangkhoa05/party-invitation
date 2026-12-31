@@ -52,3 +52,13 @@ test('parseRoute also takes any guest name from ?name=', () => {
   assert.deepEqual(parseRoute('/topicus/Lan', '?name=Khoa'), { kind: 'invite', slug: 'topicus', guestName: 'Khoa' });
   assert.deepEqual(parseRoute('/topicus/Lan', '?autostart=1'), { kind: 'invite', slug: 'topicus', guestName: 'Lan' });
 });
+
+test('tenant logo is optional, falls back to the default and only accepts small raster images', () => {
+  const logo = 'data:image/png;base64,iVBORw0KGgo=';
+  assert.equal(tenantInvitation(tenant, '').logoDataUrl, null);
+  assert.equal(tenantInvitation({ ...tenant, logo }, '').logoDataUrl, logo);
+  assert.deepEqual(validateTenants([{ ...tenant, logo }]), { ok: true, tenants: [{ ...tenant, logo }] });
+  for (const bad of ['javascript:alert(1)', 'https://x.test/a.png', `data:image/png;base64,${'A'.repeat(300_000)}`, 5]) {
+    assert.equal(validateTenants([{ ...tenant, logo: bad }]).ok, false);
+  }
+});

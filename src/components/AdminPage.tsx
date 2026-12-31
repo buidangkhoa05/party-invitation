@@ -6,6 +6,24 @@ const field =
 const button =
   'cursor-pointer rounded-full border border-[#f7cf68]/60 px-4 py-2 text-xs font-medium text-[#fff0c4] hover:bg-[#f7cf68]/15 whitespace-nowrap';
 
+/** Shrinks any picked image to a small PNG so it can live inside tenants.json. */
+async function readLogo(file: File): Promise<string> {
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  try {
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 256 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Tenant editor. Only shipped with the dev server, which persists to src/data/tenants.json. */
 export default function AdminPage() {
   const [tenants, setTenants] = useState<Tenant[] | null>(null);
@@ -50,7 +68,7 @@ export default function AdminPage() {
   }
 
   const update = (index: number, patch: Partial<Tenant>) => {
-    setTenants(tenants.map((t, i) => (i === index ? { ...t, ...patch } : t)));
+    setTenants((current) => current!.map((t, i) => (i === index ? { ...t, ...patch } : t)));
     setStatus('Chưa lưu');
   };
 
@@ -102,6 +120,37 @@ export default function AdminPage() {
               Địa điểm
               <input className={field} value={tenant.venue} onChange={(e) => update(i, { venue: e.target.value })} />
             </label>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs uppercase tracking-wider text-[#fcd97a]">Logo</span>
+              {tenant.logo ? (
+                <img src={tenant.logo} alt="" className="h-12 w-12 rounded-lg bg-[#fffdf6] object-contain p-1" />
+              ) : (
+                <span className="text-xs text-[#ffe7b8]/80">Đang dùng mặc định</span>
+              )}
+              <label className={button}>
+                Tải logo lên
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
+                    input.value = '';
+                    if (!file) return;
+                    readLogo(file)
+                      .then((logo) => update(i, { logo }))
+                      .catch(() => setStatus('Không đọc được ảnh này.'));
+                  }}
+                />
+              </label>
+              {tenant.logo && (
+                <button type="button" className={button} onClick={() => update(i, { logo: undefined })}>
+                  Dùng mặc định
+                </button>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t border-[#f7cf68]/25 pt-3">
               <input

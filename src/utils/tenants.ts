@@ -5,6 +5,8 @@ export interface Tenant {
   venue: string;
   /** Local event time in Vietnam, "YYYY-MM-DDTHH:mm" */
   datetime: string;
+  /** Optional data: URL; the default emblem is used when absent */
+  logo?: string;
 }
 
 export type Route =
@@ -31,6 +33,7 @@ export function buildGuestPath(slug: string, guestName: string): string {
 }
 
 const DATETIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
 const WEEKDAYS = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
 
 export function formatEventTime(datetime: string): string {
@@ -48,6 +51,7 @@ export function tenantInvitation(tenant: Tenant, guestName: string): InvitationC
     venue: tenant.venue,
     dateTimeDisplay: formatEventTime(tenant.datetime),
     targetIso: `${tenant.datetime}:00+07:00`,
+    logoDataUrl: tenant.logo ?? null,
   };
 }
 
@@ -56,7 +60,7 @@ export function validateTenants(raw: unknown): { ok: true; tenants: Tenant[] } |
   const seen = new Set<string>();
   const tenants: Tenant[] = [];
   for (const item of raw) {
-    const { slug, venue, datetime } = (item ?? {}) as Record<string, unknown>;
+    const { slug, venue, datetime, logo } = (item ?? {}) as Record<string, unknown>;
     if (typeof slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
       return { ok: false, error: 'Mã chỉ gồm chữ thường không dấu, số và dấu gạch nối.' };
     }
@@ -66,8 +70,11 @@ export function validateTenants(raw: unknown): { ok: true; tenants: Tenant[] } |
     if (typeof datetime !== 'string' || !DATETIME.test(datetime) || Number.isNaN(Date.parse(datetime))) {
       return { ok: false, error: `"${slug}" chưa có thời gian hợp lệ.` };
     }
+    if (logo !== undefined && !(typeof logo === 'string' && LOGO.test(logo) && logo.length <= 300_000)) {
+      return { ok: false, error: `Logo của "${slug}" không hợp lệ hoặc quá lớn.` };
+    }
     seen.add(slug);
-    tenants.push({ slug, venue: venue.trim().slice(0, 120), datetime });
+    tenants.push({ slug, venue: venue.trim().slice(0, 120), datetime, ...(logo ? { logo } : {}) });
   }
   return { ok: true, tenants };
 }
