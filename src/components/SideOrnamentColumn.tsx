@@ -296,17 +296,14 @@ export function ApricotBlossomBranch() {
 
 interface HostEmblemBadgeProps {
   logoDataUrl: string | null;
-  onClick?: () => void;
 }
 
-export function HostEmblemBadge({ logoDataUrl, onClick }: HostEmblemBadgeProps) {
+export function HostEmblemBadge({ logoDataUrl }: HostEmblemBadgeProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Nhấn để tùy chỉnh logo hoặc thông tin thiệp"
-      aria-label="Biểu trưng tiệc tất niên — nhấn để tùy chỉnh thiệp"
-      className="group relative mx-auto flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-[18px] border-[3px] border-[#f4c95d] bg-gradient-to-br from-[#fffdf6] via-[#fbf2dc] to-[#ecd8ac] shadow-[0_8px_22px_rgba(0,0,0,0.38),0_0_20px_rgba(253,219,116,0.3)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fff1be] cursor-pointer"
+    <div
+      role="img"
+      aria-label="Biểu trưng tiệc tất niên"
+      className="relative mx-auto flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-[18px] border-[3px] border-[#f4c95d] bg-gradient-to-br from-[#fffdf6] via-[#fbf2dc] to-[#ecd8ac] shadow-[0_8px_22px_rgba(0,0,0,0.38),0_0_20px_rgba(253,219,116,0.3)]"
     >
       {logoDataUrl ? (
         <img
@@ -366,6 +363,6 @@ export function HostEmblemBadge({ logoDataUrl, onClick }: HostEmblemBadgeProps) 
         className="pointer-events-none absolute inset-0 rounded-[15px] tet-shimmer-sheen opacity-65"
         aria-hidden="true"
       />
-    </button>
+    </div>
   );
 }

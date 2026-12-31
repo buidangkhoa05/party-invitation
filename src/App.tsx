@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 import { CardCover } from './components/CardCover';
-import { InvitationModal } from './components/InvitationModal';
 import { PuppetDiorama } from './components/PuppetDiorama';
 import {
   ApricotBlossomBranch,
@@ -13,51 +11,17 @@ import {
   SparkleBurstRequest,
   SparkleFireworksCanvas,
 } from './components/SparkleFireworksCanvas';
-import {
-  computeCountdown,
-  DEFAULT_INVITATION,
-  formatCountdownVi,
-  InvitationConfig,
-  LEFT_COUPLET,
-  parseInvitationQuery,
-  RIGHT_COUPLET,
-  sanitizeInvitationConfig,
-  STORAGE_KEY,
-} from './utils/invitation';
+import { computeCountdown, formatCountdownVi, LEFT_COUPLET, RIGHT_COUPLET } from './utils/invitation';
 import { soundEngine } from './utils/sound';
+import { tenantInvitation, type Tenant } from './utils/tenants';
 
-function loadInitialState(): { config: InvitationConfig; autostart: boolean } {
-  if (typeof window === 'undefined') {
-    return { config: { ...DEFAULT_INVITATION }, autostart: false };
-  }
-
-  let stored: Partial<InvitationConfig> | null = null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      stored = JSON.parse(raw) as Partial<InvitationConfig>;
-    }
-  } catch {
-    stored = null;
-  }
-
-  const base = sanitizeInvitationConfig(stored);
-  const query = parseInvitationQuery(window.location.search);
-
-  return {
-    config: query.guestName ? { ...base, guestName: query.guestName } : base,
-    autostart: query.autostart,
-  };
-}
-
-export default function App() {
-  const initial = useMemo(() => loadInitialState(), []);
-  const [config, setConfig] = useState<InvitationConfig>(initial.config);
-  const [isOpen, setIsOpen] = useState<boolean>(initial.autostart);
-  const [flightKey, setFlightKey] = useState<number>(initial.autostart ? 1 : 0);
+export default function App({ tenant, guestName }: { tenant: Tenant; guestName: string }) {
+  const config = useMemo(() => tenantInvitation(tenant, guestName), [tenant, guestName]);
+  const autostart = useMemo(() => new URLSearchParams(window.location.search).get('autostart') === '1', []);
+  const [isOpen, setIsOpen] = useState<boolean>(autostart);
+  const [flightKey, setFlightKey] = useState<number>(autostart ? 1 : 0);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [celebrating, setCelebrating] = useState<boolean>(false);
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [burstRequest, setBurstRequest] = useState<SparkleBurstRequest | null>(null);
@@ -80,15 +44,6 @@ export default function App() {
     burstSeqRef.current += 1;
     setBurstRequest({ id: burstSeqRef.current, kind, x, y });
   }, []);
-
-  // Persist config changes locally
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    } catch {
-      // Ignore quota errors in restricted browsers
-    }
-  }, [config]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -433,10 +388,7 @@ export default function App() {
               <div className="flex flex-col items-center text-center px-2 sm:px-6 lg:px-1">
                 {/* Host Emblem / Seal Badge */}
                 <div className="mb-3.5">
-                  <HostEmblemBadge
-                    logoDataUrl={config.logoDataUrl}
-                    onClick={() => setModalOpen(true)}
-                  />
+                  <HostEmblemBadge logoDataUrl={config.logoDataUrl} />
                 </div>
 
                 {/* Eyebrow */}
@@ -456,18 +408,10 @@ export default function App() {
 
                 {/* Editable Guest Name Line */}
                 <div className="mt-4 flex w-full max-w-[390px] items-baseline justify-center gap-2 text-[15px] text-[#fff4d8]">
-                  <label htmlFor="guest-name-inline" className="shrink-0 font-medium text-[#ffebbd]">
-                    Anh/Chị:
-                  </label>
-                  <input
-                    id="guest-name-inline"
-                    type="text"
-                    maxLength={60}
-                    value={config.guestName}
-                    onChange={(e) => setConfig({ ...config, guestName: e.target.value })}
-                    placeholder="Nhập tên khách mời..."
-                    className="w-full min-w-0 border-b border-dotted border-[#ffe296]/80 bg-transparent pb-0.5 text-center leading-tight font-medium text-[#ffe899] placeholder:text-[#ffe7b8]/45 focus:border-[#fff3c4] focus:outline-none"
-                  />
+                  <span className="shrink-0 font-medium text-[#ffebbd]">Anh/Chị:</span>
+                  <span className="w-full min-w-0 border-b border-dotted border-[#ffe296]/80 pb-0.5 text-center leading-tight font-medium text-[#ffe899]">
+                    {config.guestName || '\u00a0'}
+                  </span>
                 </div>
 
                 {/* Invitation Message */}
@@ -505,14 +449,7 @@ export default function App() {
                       Địa điểm
                     </dt>
                     <dd className="mt-0.5 text-[15px] font-medium text-[#fff4d6]">
-                      <button
-                        type="button"
-                        onClick={() => setModalOpen(true)}
-                        className="cursor-pointer rounded transition-colors hover:text-[#ffe27a] focus:outline-none focus-visible:underline"
-                        title="Nhấn để cập nhật địa điểm"
-                      >
-                        {config.venue}
-                      </button>
+                      {config.venue}
                     </dd>
                   </div>
                 </dl>
@@ -594,30 +531,8 @@ export default function App() {
             />
           </div>
         </div>
-
-        {/* Discreet Utility Footer Outside Card */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-[12.5px] text-[#ffe8b8]/80">
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f5c956]/40 bg-[#49070f]/75 px-3.5 py-1.5 font-medium text-[#fff0c7] transition-colors hover:border-[#f5c956] hover:bg-[#6e0c18] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe599] whitespace-nowrap"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Tùy chỉnh thiệp
-          </button>
-        </div>
       </main>
 
-      {/* Customization Modal */}
-      <InvitationModal
-        open={modalOpen}
-        config={config}
-        onClose={() => setModalOpen(false)}
-        onSave={(next) => {
-          setConfig(next);
-          showNotice('Đã lưu thông tin thiệp mời');
-        }}
-      />
     </div>
   );
 }

@@ -1,14 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildPersonalizedUrl,
   computeCountdown,
-  DEFAULT_INVITATION,
   formatCountdownVi,
   LEFT_COUPLET,
-  parseInvitationQuery,
   RIGHT_COUPLET,
-  sanitizeInvitationConfig,
 } from './invitation';
 
 test('computeCountdown breaks future duration into days, hours, minutes, and seconds', () => {
@@ -33,34 +29,6 @@ test('computeCountdown marks past target cleanly', () => {
   assert.equal(parts.minutes, 0);
   assert.equal(parts.seconds, 0);
   assert.equal(formatCountdownVi(parts), 'Hân hoan đón chào thời khắc tất niên');
-});
-
-test('parseInvitationQuery reads Vietnamese guest name and autostart flag', () => {
-  const parsed = parseInvitationQuery('?ten=Minh%20Anh&autostart=1');
-  assert.equal(parsed.guestName, 'Minh Anh');
-  assert.equal(parsed.autostart, true);
-
-  const empty = parseInvitationQuery('');
-  assert.equal(empty.guestName, null);
-  assert.equal(empty.autostart, false);
-});
-
-test('sanitizeInvitationConfig rejects invalid logo URLs and restores defaults', () => {
-  const safe = sanitizeInvitationConfig({
-    guestName: '  Hoàng Nam  ',
-    logoDataUrl: 'javascript:alert(1)',
-    targetIso: 'not-a-date',
-  });
-  assert.equal(safe.guestName, 'Hoàng Nam');
-  assert.equal(safe.logoDataUrl, null);
-  assert.equal(safe.targetIso, DEFAULT_INVITATION.targetIso);
-  assert.equal(safe.eventTitle, DEFAULT_INVITATION.eventTitle);
-});
-
-test('buildPersonalizedUrl encodes Vietnamese name safely and strips old query', () => {
-  const url = buildPersonalizedUrl('https://example.com/invite?old=1', 'Ngọc Linh');
-  assert.equal(url, 'https://example.com/invite?ten=Ng%E1%BB%8Dc+Linh');
-  assert.equal(buildPersonalizedUrl('https://example.com/invite?old=1', '   '), 'https://example.com/invite');
 });
 
 test('couplets match traditional 7-word symmetry from the sketch', () => {

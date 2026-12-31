@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {tenantsPlugin} from './tenants-plugin';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      tenantsPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -40,6 +42,8 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // Never serve the password hash to browsers (the first entries are Vite's defaults).
+      fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', 'admin-auth.ts']},
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
