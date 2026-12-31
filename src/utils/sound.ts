@@ -1,5 +1,5 @@
 // Procedural Web Audio API soundscape inspired by Vietnamese pentatonic dan tranh & Tet celebrations.
-// Requires zero external audio assets.
+// Sound effects only; background music comes from the YouTube player.
 
 const PENTATONIC_HZ = [
   261.63, // C4
@@ -14,13 +14,9 @@ const PENTATONIC_HZ = [
   880.0,  // A5
 ];
 
-const MELODY_INDICES = [0, 2, 3, 4, 5, 4, 3, 2, 3, 5, 6, 7, 5, 4, 3, 2, 1, 2, 3, 4, 3, 2, 0, 2];
-
 class TetSoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private melodyTimer: number | null = null;
-  private melodyStep = 0;
   private enabled = true;
 
   private ensureContext(): AudioContext | null {
@@ -50,39 +46,7 @@ class TetSoundEngine {
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setTargetAtTime(next ? 0.34 : 0, now, 0.08);
     }
-    if (next) {
-      this.ensureContext();
-      this.startAmbientMelody();
-    } else {
-      this.stopAmbientMelody();
-    }
-  }
-
-  public startAmbientMelody(): void {
-    if (!this.enabled || this.melodyTimer !== null || typeof window === 'undefined') return;
-    const playStep = () => {
-      if (!this.enabled) return;
-      const ctx = this.ensureContext();
-      if (!ctx || !this.masterGain || ctx.state !== 'running') return;
-      const idx = MELODY_INDICES[this.melodyStep % MELODY_INDICES.length];
-      this.melodyStep += 1;
-      const freq = PENTATONIC_HZ[idx];
-      this.pluckString(freq, 0.09, 1.5);
-      // Gentle bass drone every 4 beats
-      if (this.melodyStep % 4 === 1) {
-        this.pluckString(freq * 0.5, 0.045, 2.2);
-      }
-    };
-
-    playStep();
-    this.melodyTimer = window.setInterval(playStep, 760);
-  }
-
-  public stopAmbientMelody(): void {
-    if (this.melodyTimer !== null) {
-      window.clearInterval(this.melodyTimer);
-      this.melodyTimer = null;
-    }
+    if (next) this.ensureContext();
   }
 
   private pluckString(freq: number, peakGain: number, durationSec: number): void {
@@ -131,7 +95,6 @@ class TetSoundEngine {
         this.pluckString(freq, 0.14, 1.8);
       }, i * 85);
     });
-    this.startAmbientMelody();
   }
 
   public playCelebrationFanfare(): void {

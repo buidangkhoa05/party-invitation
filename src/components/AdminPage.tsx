@@ -121,6 +121,29 @@ export default function AdminPage() {
               <input className={field} value={tenant.venue} onChange={(e) => update(i, { venue: e.target.value })} />
             </label>
 
+            <label className="block text-xs uppercase tracking-wider text-[#fcd97a]">
+              Nhạc nền (link YouTube)
+              <input
+                className={field}
+                placeholder="Để trống: dùng bài mặc định"
+                value={tenant.music ?? ''}
+                onChange={(e) => update(i, { music: e.target.value || undefined })}
+              />
+            </label>
+
+            <label className="block text-xs uppercase tracking-wider text-[#fcd97a]">
+              Bắt đầu từ giây
+              <input
+                type="number"
+                min={0}
+                max={3600}
+                className={field}
+                placeholder="Để trống: điệp khúc bài mặc định, hoặc từ đầu bài riêng"
+                value={tenant.musicStart ?? ''}
+                onChange={(e) => update(i, { musicStart: e.target.value === '' ? undefined : Number(e.target.value) })}
+              />
+            </label>
+
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs uppercase tracking-wider text-[#fcd97a]">Logo</span>
               {tenant.logo ? (

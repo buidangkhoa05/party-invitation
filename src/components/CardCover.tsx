@@ -48,7 +48,7 @@ export function CardCover({
         {/* Inner gold hairline border */}
         <div className="pointer-events-none absolute inset-4 right-0 rounded-l-[8px] border border-r-0 border-[#f7cf68]/60" />
 
-        {/* Left Half of Đông Sơn / Trống Đồng Radial Medallion aligned right on seam */}
+        {/* Left half of the Dong Son bronze-drum medallion aligned right on seam */}
         <svg
           viewBox="0 0 220 440"
           className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[78%] w-auto opacity-65"
@@ -104,7 +104,7 @@ export function CardCover({
 
         <div className="pointer-events-none absolute inset-4 left-0 rounded-r-[8px] border border-l-0 border-[#f7cf68]/60" />
 
-        {/* Right Half of Đông Sơn Radial Medallion */}
+        {/* Right half of the Dong Son bronze-drum medallion */}
         <svg
           viewBox="0 0 220 440"
           className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-[78%] w-auto opacity-65"

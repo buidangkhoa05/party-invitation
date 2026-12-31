@@ -32,7 +32,7 @@ export function CoupletColumn({ words, side, onCrackersClick }: CoupletColumnPro
         aria-hidden="true"
       />
 
-      {/* Red Couplet Banner (Câu đối đỏ) */}
+      {/* Red couplet banner */}
       <div
         className="relative flex flex-col items-center justify-between py-3 px-2 rounded-[5px] border-2 border-[#f7cf68] shadow-[0_8px_20px_rgba(0,0,0,0.45),inset_0_0_12px_rgba(0,0,0,0.35)]"
         style={{
@@ -65,7 +65,7 @@ export function CoupletColumn({ words, side, onCrackersClick }: CoupletColumnPro
         </div>
       </div>
 
-      {/* Hanging Red Firecrackers (Dây pháo Tết) */}
+      {/* Hanging red firecrackers */}
       <button
         type="button"
         onClick={handleFirecrackerClick}
@@ -192,7 +192,7 @@ export function CherryBlossomBranch() {
       <circle cx="128" cy="24" r="3" fill="#ff8fb0" />
       <circle cx="104" cy="90" r="3" fill="#ff749c" />
 
-      {/* 5-petal Peach / Cherry Blossoms (Hoa đào) */}
+      {/* 5-petal Peach / Cherry Blossoms */}
       {blossoms.map((b, i) => (
         <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.r}) scale(${b.s})`}>
           {[0, 72, 144, 216, 288].map((deg) => (

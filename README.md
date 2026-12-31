@@ -1,33 +1,53 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Year-End Party Invitation 2027
 
-# Run and deploy your AI Studio app
+An animated, Vietnamese Tet-themed invitation card built with React, TypeScript, Vite and Tailwind CSS.
+Each tenant has its own event time, venue, logo and background song. The card text is in Vietnamese.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/d59e2f70-ef61-49e7-b080-821e39d35d0c
+Requires Node.js 22.
 
-## Run Locally
+```bash
+npm ci
+npm run dev    # http://localhost:3000
+```
 
-**Prerequisites:**  Node.js
+| Command         | Purpose                             |
+| --------------- | ----------------------------------- |
+| `npm run lint`  | Type check                          |
+| `npm test`      | Unit tests                          |
+| `npm run build` | Production build into `dist/`       |
 
+## URLs
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+| Path                            | Content                                       |
+| ------------------------------- | --------------------------------------------- |
+| `/<tenant>/<guest name>`        | Read-only invitation; any guest name is shown |
+| `/<tenant>?name=<guest name>`   | Same as above                                 |
+| `/admin`                        | Tenant editor (dev server only, password)     |
 
-## Thiệp theo tenant
+## Managing tenants
 
-| Đường dẫn | Nội dung |
-|---|---|
-| `/<tenant>/<tên khách>` | Thiệp chỉ đọc |
-| `/<tenant>?name=<tên khách>` | Như trên; tên gì hiện nấy |
-| `/admin` | Thêm, sửa, xoá tenant (chỉ khi chạy `npm run dev`, cần mật khẩu) |
+Open `http://localhost:3000/admin`, edit, and press **Lưu** (Save). Changes are written to
+`src/data/tenants.json`; commit and push to publish them.
 
-Mỗi tenant có thể tải logo riêng; để trống thì dùng huy hiệu mặc định.
+| Field        | When left empty                                    |
+| ------------ | -------------------------------------------------- |
+| Logo         | The default emblem is used                         |
+| Music link   | The default song is used                           |
+| Music start  | Second 52 for the default song, 0 for custom songs |
 
-Bấm **Lưu** ở `/admin` sẽ ghi vào `src/data/tenants.json`. Build và deploy lại để áp dụng.
-Máy chủ tĩnh cần trả về `index.html` cho mọi đường dẫn.
+The admin page and its API are not part of the production build. The password is stored as a
+one-way scrypt hash in `admin-auth.ts`.
+
+Background music is an off-screen YouTube embed that starts when the guest opens the card.
+Note that YouTube's terms require the player to be visible, and some mobile browsers may block
+autoplay.
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which type checks, tests, builds and
+deploys to Firebase Hosting (https://buidangkhoa-party-invitation.web.app).
+
+The workflow needs the repository secret
+`FIREBASE_SERVICE_ACCOUNT_BUIDANGKHOA_PARTY_INVITATION`.

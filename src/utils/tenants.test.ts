@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGuestPath, formatEventTime, parseRoute, tenantInvitation, validateTenants } from './tenants';
+import {
+  buildGuestPath,
+  DEFAULT_MUSIC,
+  formatEventTime,
+  parseRoute,
+  parseYouTubeId,
+  tenantInvitation,
+  tenantMusic,
+  tenantMusicStart,
+  validateTenants,
+} from './tenants';
 
 const tenant = { slug: 'topicus', venue: 'Nhà hàng Sen', datetime: '2027-01-29T18:00' };
 
@@ -60,5 +70,37 @@ test('tenant logo is optional, falls back to the default and only accepts small 
   assert.deepEqual(validateTenants([{ ...tenant, logo }]), { ok: true, tenants: [{ ...tenant, logo }] });
   for (const bad of ['javascript:alert(1)', 'https://x.test/a.png', `data:image/png;base64,${'A'.repeat(300_000)}`, 5]) {
     assert.equal(validateTenants([{ ...tenant, logo: bad }]).ok, false);
+  }
+});
+
+test('parseYouTubeId accepts YouTube and YouTube Music links only', () => {
+  for (const link of [
+    'https://music.youtube.com/watch?v=e6RPuBcpsko&si=M5vx2SARgHLaUr9R&drli=1',
+    'https://www.youtube.com/watch?v=e6RPuBcpsko',
+    'https://youtu.be/e6RPuBcpsko?t=3',
+    ' e6RPuBcpsko ',
+  ]) {
+    assert.equal(parseYouTubeId(link), 'e6RPuBcpsko');
+  }
+  for (const bad of ['', 'https://evil.test/watch?v=e6RPuBcpsko', 'javascript:alert(1)', 'https://youtu.be/short']) {
+    assert.equal(parseYouTubeId(bad), null);
+  }
+});
+
+test('tenant music is optional, falls back to the default song and is stored as an id', () => {
+  const music = 'https://youtu.be/dQw4w9WgXcQ';
+  assert.deepEqual(validateTenants([{ ...tenant, music }]), { ok: true, tenants: [{ ...tenant, music: 'dQw4w9WgXcQ' }] });
+  assert.equal(validateTenants([{ ...tenant, music: 'nhạc hay' }]).ok, false);
+  assert.equal(tenantMusic(tenant), DEFAULT_MUSIC);
+  assert.equal(tenantMusic({ ...tenant, music: 'dQw4w9WgXcQ' }), 'dQw4w9WgXcQ');
+});
+
+test('music starts at the chorus for the default song and at the configured second otherwise', () => {
+  assert.equal(tenantMusicStart(tenant), 52);
+  assert.equal(tenantMusicStart({ ...tenant, music: 'dQw4w9WgXcQ' }), 0);
+  assert.equal(tenantMusicStart({ ...tenant, musicStart: 0 }), 0);
+  assert.deepEqual(validateTenants([{ ...tenant, musicStart: 30 }]), { ok: true, tenants: [{ ...tenant, musicStart: 30 }] });
+  for (const musicStart of [-1, 1.5, 99999, '30']) {
+    assert.equal(validateTenants([{ ...tenant, musicStart }]).ok, false);
   }
 });

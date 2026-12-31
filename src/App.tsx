@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CardCover } from './components/CardCover';
+import { MusicPlayer } from './components/MusicPlayer';
 import { PuppetDiorama } from './components/PuppetDiorama';
 import {
   ApricotBlossomBranch,
@@ -13,7 +14,7 @@ import {
 } from './components/SparkleFireworksCanvas';
 import { computeCountdown, formatCountdownVi, LEFT_COUPLET, RIGHT_COUPLET } from './utils/invitation';
 import { soundEngine } from './utils/sound';
-import { tenantInvitation, type Tenant } from './utils/tenants';
+import { tenantInvitation, tenantMusic, tenantMusicStart, type Tenant } from './utils/tenants';
 
 export default function App({ tenant, guestName }: { tenant: Tenant; guestName: string }) {
   const config = useMemo(() => tenantInvitation(tenant, guestName), [tenant, guestName]);
@@ -21,6 +22,8 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
   const [isOpen, setIsOpen] = useState<boolean>(autostart);
   const [flightKey, setFlightKey] = useState<number>(autostart ? 1 : 0);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  // keeps the player mounted when the cover is closed again, so the song resumes
+  const [musicStarted, setMusicStarted] = useState<boolean>(autostart);
   const [celebrating, setCelebrating] = useState<boolean>(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -53,10 +56,9 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
     return () => window.clearInterval(timer);
   }, []);
 
-  // Clean up timers and ambient audio on unmount
+  // Clean up timers on unmount
   useEffect(() => {
     return () => {
-      soundEngine.stopAmbientMelody();
       if (celebrateTimerRef.current !== null) {
         window.clearTimeout(celebrateTimerRef.current);
       }
@@ -87,6 +89,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
   const handleOpenCard = () => {
     setIsOpen(true);
     setFlightKey((k) => k + 1);
+    setMusicStarted(true);
     soundEngine.playCoverOpen();
     triggerBurst('celebration');
     // Staggered golden sparkle trail along the dragon & phoenix swooping flight paths
@@ -186,7 +189,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
           <path d="M1460 720 Q1260 660 1120 880 L1460 920 Z" fill="#2d0206" />
         </g>
 
-        {/* Faint Đông Sơn bronze-drum rings behind the card */}
+        {/* Faint Dong Son bronze-drum rings behind the card */}
         <g transform="translate(720 450)" fill="none" stroke="#f7b84a" opacity="0.14">
           <circle r="430" strokeWidth="6" />
           <circle r="470" strokeWidth="34" strokeDasharray="10 26" />
@@ -282,7 +285,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
           onMouseLeave={handleStageMouseLeave}
           className="relative w-full tet-rope-border"
         >
-          {/* Overlapping Top-Left Cherry Blossom Branch (Hoa đào) */}
+          {/* Overlapping Top-Left Peach Blossom Branch */}
           <div className="pointer-events-none absolute -left-5 -top-7 sm:-left-7 sm:-top-8 z-50 w-[132px] sm:w-[176px]">
             <CherryBlossomBranch />
           </div>
@@ -532,6 +535,8 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
           </div>
         </div>
       </main>
+
+      {musicStarted && <MusicPlayer videoId={tenantMusic(tenant)} start={tenantMusicStart(tenant)} playing={isOpen && soundEnabled} />}
 
     </div>
   );
