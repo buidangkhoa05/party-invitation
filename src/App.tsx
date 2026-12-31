@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AmbientSky } from './components/AmbientSky';
 import { CardCover } from './components/CardCover';
 import { MusicPlayer } from './components/MusicPlayer';
+import type { IntroPhase } from './components/diorama/YearChange';
 import { PuppetDiorama } from './components/PuppetDiorama';
 import {
   ApricotBlossomBranch,
@@ -20,6 +22,10 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
   const config = useMemo(() => tenantInvitation(tenant, guestName), [tenant, guestName]);
   const autostart = useMemo(() => new URLSearchParams(window.location.search).get('autostart') === '1', []);
   const [isOpen, setIsOpen] = useState<boolean>(autostart);
+  // the year-change story: waiting behind the cover, playing, or finished
+  const [intro, setIntro] = useState<IntroPhase>(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : autostart ? 'playing' : 'idle',
+  );
   const [flightKey, setFlightKey] = useState<number>(autostart ? 1 : 0);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   // keeps the player mounted when the cover is closed again, so the song resumes
@@ -47,6 +53,24 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
     burstSeqRef.current += 1;
     setBurstRequest({ id: burstSeqRef.current, kind, x, y });
   }, []);
+
+  // Sounds and fireworks that accompany the year change; CSS drives the visuals
+  useEffect(() => {
+    if (intro !== 'playing') return;
+    const at = (seconds: number, run: () => void) => window.setTimeout(run, seconds * 1000);
+    const timers = [
+      at(1.4, () => soundEngine.playNeigh()),
+      at(2.95, () => soundEngine.playHooves()),
+      at(4.45, () => soundEngine.playDrum()),
+      at(5.3, () => {
+        soundEngine.playFireworkPop();
+        triggerBurst('celebration');
+      }),
+      at(6.9, () => soundEngine.playBellChime()),
+      at(7.7, () => setIntro('done')),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [intro, flightKey, triggerBurst]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -89,6 +113,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
   const handleOpenCard = () => {
     setIsOpen(true);
     setFlightKey((k) => k + 1);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setIntro('playing');
     setMusicStarted(true);
     soundEngine.playCoverOpen();
     triggerBurst('celebration');
@@ -103,6 +128,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
   const handleReplayCover = () => {
     setCelebrating(false);
     setIsOpen(false);
+    setIntro((phase) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? phase : 'idle'));
     soundEngine.playBellChime();
   };
 
@@ -283,7 +309,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
           ref={cardStageRef}
           onMouseMove={handleStageMouseMove}
           onMouseLeave={handleStageMouseLeave}
-          className="relative w-full tet-rope-border"
+          className={`tl-${intro} relative w-full tet-rope-border`}
         >
           {/* Overlapping Top-Left Peach Blossom Branch */}
           <div className="pointer-events-none absolute -left-5 -top-7 sm:-left-7 sm:-top-8 z-50 w-[132px] sm:w-[176px]">
@@ -303,6 +329,9 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
                 'radial-gradient(circle at 28% 50%, #b01624 0%, #8e0f1c 48%, #6d0a14 100%)',
             }}
           >
+            <div className="tl-dusk pointer-events-none absolute inset-0" aria-hidden="true" />
+            <AmbientSky />
+
             {/* Flowing Golden Silk Ribbons Top & Bottom */}
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full"
@@ -381,6 +410,7 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
                   celebrating={celebrating}
                   isOpen={isOpen}
                   flightKey={flightKey}
+                  intro={intro}
                   onDragonClick={handleDragonClick}
                   onPhoenixClick={handlePhoenixClick}
                   onGoatClick={handleGoatClick}
@@ -512,6 +542,16 @@ export default function App({ tenant, guestName }: { tenant: Tenant; guestName: 
                 />
               </div>
             </div>
+
+            {intro === 'playing' && (
+              <button
+                type="button"
+                onClick={() => setIntro('done')}
+                className="absolute bottom-3 left-3 z-30 cursor-pointer rounded-full border border-[#ffe287]/70 bg-[#3e040a]/80 px-3 py-1 text-[12px] text-[#fff0c4]"
+              >
+                Bỏ qua ▸
+              </button>
+            )}
 
             {/* Transient celebration / interaction toast inside stage */}
             {inlineToast && (

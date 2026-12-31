@@ -44,6 +44,12 @@ Background music is an off-screen YouTube embed that starts when the guest opens
 Note that YouTube's terms require the player to be visible, and some mobile browsers may block
 autoplay.
 
+## Year-change story
+
+Opening the card plays an 8-second sequence: a black fire horse (2026) says goodbye and gallops off,
+fire sweeps in the new scene and the goats (2027) hop in. Guests can skip it, and it is not played
+when the device asks for reduced motion. Timing lives in `src/transition.css` and `src/App.tsx`.
+
 ## Deployment
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which type checks, tests, builds and

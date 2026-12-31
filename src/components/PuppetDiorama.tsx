@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { DragonBody, DragonHead } from './diorama/Dragon';
 import { GoatDefs, KidGoat, MotherGoat } from './diorama/Goats';
+import { HorseDefs } from './diorama/Horse';
+import { FarewellRibbon, HorseFarewell, OldYearScene, YearBanner, type IntroPhase } from './diorama/YearChange';
 import { PhoenixBody, PhoenixDefs, PhoenixTail, PhoenixWing } from './diorama/Phoenix';
 import { FolkCloud, Lantern, Meadow, NightScene, StageDefs, StageRings } from './diorama/Stage';
 
@@ -14,6 +16,7 @@ interface PuppetDioramaProps {
   celebrating: boolean;
   isOpen: boolean;
   flightKey: number;
+  intro: IntroPhase;
   onDragonClick: (clientX: number, clientY: number) => void;
   onPhoenixClick: (clientX: number, clientY: number) => void;
   onGoatClick: (clientX: number, clientY: number) => void;
@@ -24,6 +27,7 @@ export function PuppetDiorama({
   celebrating,
   isOpen,
   flightKey,
+  intro,
   onDragonClick,
   onPhoenixClick,
   onGoatClick,
@@ -71,13 +75,15 @@ export function PuppetDiorama({
           <StageDefs />
           <PhoenixDefs />
           <GoatDefs />
+          <HorseDefs />
         </defs>
 
         <g style={layerTransform(2)}>
           <StageRings />
         </g>
 
-        <g clipPath="url(#stageCircleClip)">
+        {/* remounted on every opening so the year-change timeline restarts */}
+        <g key={`stage-${flightKey}`} clipPath="url(#stageCircleClip)">
           <g style={layerTransform(-4)}>
             <NightScene />
           </g>
@@ -85,15 +91,27 @@ export function PuppetDiorama({
             <Lantern />
           </g>
           <g style={layerTransform(6)} {...interactive('Dê mẹ và dê con Đinh Mùi 2027 — nhấn để rung chuông vàng', ringBell)}>
+            <g className="tl-mother">
             <MotherGoat ringClass={`anim-bell ${bellRinging ? 'is-ringing' : ''}`} headClass="anim-goat-head" eyeClass="anim-eye" />
-            <g className="anim-goat-kid">
-              <KidGoat eyeClass="anim-eye-kid" />
+            </g>
+            <g className="tl-kid">
+              <g className="anim-goat-kid">
+                <KidGoat eyeClass="anim-eye-kid" />
+              </g>
             </g>
           </g>
           <g style={layerTransform(8)} pointerEvents="none">
             <Meadow />
           </g>
+          {intro !== 'done' && (
+            <>
+              <OldYearScene />
+              <HorseFarewell phase={intro} />
+              <YearBanner />
+            </>
+          )}
         </g>
+        {intro === 'playing' && <FarewellRibbon key={`bye-${flightKey}`} />}
 
         <g style={layerTransform(9)} pointerEvents="none">
           <FolkCloud x={545} y={348} fill="#12808c" className="anim-cloud-a" />

@@ -96,6 +96,70 @@ class TetSoundEngine {
     window.setTimeout(() => this.playFireworkPop(), 1080);
   }
 
+  /** A short filtered noise burst, used for hoof beats. */
+  private thud(delaySec: number, freq: number, peak: number, durationSec: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || !this.enabled) return;
+    const start = ctx.currentTime + delaySec;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.45, start + durationSec);
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(peak, start + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+    osc.connect(env);
+    env.connect(this.masterGain);
+    osc.start(start);
+    osc.stop(start + durationSec + 0.05);
+  }
+
+  /** Hoof beats that fade as the horse runs away. */
+  public playHooves(): void {
+    [0, 0.09, 0.2, 0.42, 0.51, 0.62, 0.84, 0.93, 1.04, 1.26, 1.35, 1.46].forEach((t, i) => {
+      this.thud(t, i % 3 === 0 ? 190 : 150, 0.5 * (1 - i / 14), 0.09);
+    });
+  }
+
+  /** New-year drum. */
+  public playDrum(): void {
+    this.thud(0, 110, 0.9, 0.7);
+    this.thud(0.42, 110, 0.7, 0.6);
+    this.thud(0.68, 130, 0.9, 0.9);
+  }
+
+  /** A falling, wavering whinny. */
+  public playNeigh(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || !this.enabled) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const wobble = ctx.createOscillator();
+    const depth = ctx.createGain();
+    const env = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(330, now + 0.9);
+    wobble.frequency.value = 17;
+    depth.gain.value = 70;
+    wobble.connect(depth);
+    depth.connect(osc.frequency);
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100;
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.14, now + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    osc.connect(filter);
+    filter.connect(env);
+    env.connect(this.masterGain);
+    osc.start(now);
+    wobble.start(now);
+    osc.stop(now + 1);
+    wobble.stop(now + 1);
+  }
+
   public playBellChime(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();

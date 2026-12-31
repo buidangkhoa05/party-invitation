@@ -1,0 +1,113 @@
+/* Year-change timeline, in seconds after the card opens:
+   0.9 horse rears · 2.9 gallops off · 3.1 fire sweeps in the new scene
+   4.6 the year turns · 6.1 goats hop in · 7.7 finished */
+
+/* Nothing moves until the guest opens the card. */
+.tl-idle [class*='tl-'] { animation-play-state: paused !important; }
+.tl-idle .tl-mother, .tl-idle .tl-kid { opacity: 0; }
+
+.tl-idle .tl-rear, .tl-playing .tl-rear {
+  transform-origin: 200px 440px;
+  animation: tlRear 2.9s cubic-bezier(0.45, 0, 0.35, 1) 0.2s both;
+}
+@keyframes tlRear {
+  0%, 25% { transform: rotate(0deg); opacity: 1; }
+  45% { transform: rotate(-9deg); opacity: 1; }
+  60% { transform: rotate(3deg); opacity: 1; }
+  75% { transform: rotate(-11deg); opacity: 1; }
+  92% { transform: rotate(5deg) translateY(10px); opacity: 1; }
+  100% { transform: rotate(8deg) translate(20px, 6px); opacity: 0; }
+}
+
+.tl-playing .tl-gallop { animation: tlRun 1.9s cubic-bezier(0.45, 0, 0.75, 0.55) 2.95s both; }
+@keyframes tlRun {
+  0% { transform: translate(-10px, 30px); opacity: 0; }
+  10% { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(680px, -60px); opacity: 1; }
+}
+
+.hm-bound { animation: hmBound 0.42s ease-in-out infinite alternate; }
+@keyframes hmBound { from { transform: translateY(12px); } to { transform: translateY(-16px); } }
+.hm-leg { animation: hmFront 0.42s ease-in-out infinite alternate; }
+.hm-leg-back { animation-name: hmBack; }
+.hm-leg-near { animation-delay: -0.08s; }
+@keyframes hmFront { from { transform: rotate(34deg); } to { transform: rotate(-18deg); } }
+@keyframes hmBack { from { transform: rotate(-34deg); } to { transform: rotate(16deg); } }
+.hm-paw { transform-origin: 325px 255px; animation: hmPaw 0.55s ease-in-out infinite alternate; }
+.hm-paw-far { animation-delay: -0.3s; }
+@keyframes hmPaw { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.hm-flame { animation: hmFlame 0.36s ease-in-out infinite alternate; }
+@keyframes hmFlame { from { transform: scale(0.96, 1.02) skewY(-2deg); } to { transform: scale(1.06, 0.97) skewY(2deg); } }
+.hm-flicker { stroke-dasharray: 46 14; animation: hmFlicker 0.5s linear infinite; }
+@keyframes hmFlicker { to { stroke-dashoffset: -60; } }
+
+/* The wipe and the fire share one motion so the flames sit exactly on the seam. */
+.tl-idle .tl-wipe, .tl-playing .tl-wipe { animation: tlSweep 1.8s cubic-bezier(0.5, 0, 0.5, 1) 3.15s both; }
+@keyframes tlSweep { from { transform: translateX(-30px); } to { transform: translateX(700px); } }
+.tl-idle .tl-fire, .tl-playing .tl-fire { animation: tlSweep 1.8s cubic-bezier(0.5, 0, 0.5, 1) 3.15s both, tlFireShow 1.8s linear 3.15s both; }
+@keyframes tlFireShow { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.tl-ember { animation: tlEmber 0.8s ease-out infinite; }
+@keyframes tlEmber { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-70px, -46px); opacity: 0; } }
+
+.tl-playing .tl-sun { animation: tlSunset 3.6s ease-in 0.4s both; }
+@keyframes tlSunset { to { transform: translateY(110px); } }
+.tl-leaf { animation: tlLeaf 5.6s linear infinite; }
+@keyframes tlLeaf {
+  from { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(34px, 280px) rotate(200deg); }
+  to { transform: translate(-14px, 560px) rotate(420deg); }
+}
+
+.tl-drift { animation: tlDrift 9s ease-in-out infinite alternate; }
+.tl-drift-back { animation: tlDrift 11s ease-in-out -4s infinite alternate-reverse; }
+@keyframes tlDrift { from { transform: translateX(-46px); } to { transform: translateX(60px); } }
+
+.tl-year-old, .tl-year-new, .tl-bye { opacity: 0; transform-origin: 768px 560px; }
+.tl-playing .tl-bye { animation: tlBye 2.6s ease 0.9s both; }
+@keyframes tlBye { 0% { opacity: 0; transform: translateY(18px); } 18%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.tl-playing .tl-year-old { animation: tlOldYear 0.9s ease-in-out 4.35s both; }
+@keyframes tlOldYear {
+  0% { opacity: 0; transform: scale(0.6); }
+  30%, 60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(1, 0.1); }
+}
+.tl-playing .tl-year-new { animation: tlNewYear 1.7s cubic-bezier(0.22, 1, 0.36, 1) 5.05s both; }
+@keyframes tlNewYear {
+  0% { opacity: 0; transform: translateY(70px) scale(1, 0.1); }
+  28% { opacity: 1; transform: scale(1.12); }
+  42%, 70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-190px) scale(0.5); }
+}
+
+.tl-playing .tl-mother { animation: tlHop 1.1s cubic-bezier(0.3, 0.7, 0.4, 1) 6.1s both; }
+.tl-playing .tl-kid { animation: tlHop 1s cubic-bezier(0.3, 0.7, 0.4, 1) 6.5s both; }
+@keyframes tlHop {
+  0% { opacity: 0; transform: translate(330px, -40px); }
+  15% { opacity: 1; }
+  45% { transform: translate(130px, -110px); }
+  72% { transform: translate(0, 0); }
+  84% { transform: translate(0, -24px); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+/* Dusk tint over the whole card, lifting as the new year arrives. */
+.tl-dusk {
+  background: radial-gradient(circle at 30% 45%, rgba(122, 40, 110, 0.55), rgba(22, 6, 48, 0.72));
+  transition: opacity 1.6s ease;
+}
+.tl-idle .tl-dusk { opacity: 1; }
+.tl-playing .tl-dusk { opacity: 0; transition-delay: 3.3s; }
+.tl-done .tl-dusk { opacity: 0; transition-delay: 0s; }
+
+/* Ambient clouds and stars across the card. */
+.sky-cloud { position: absolute; left: -220px; animation: skyCross linear infinite; }
+@keyframes skyCross { to { transform: translateX(1500px); } }
+.sky-star { position: absolute; animation: skyTwinkle 2.6s ease-in-out infinite; }
+@keyframes skyTwinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+.sky-shoot { position: absolute; top: 6%; left: 46%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff3c4); animation: skyShoot 7s ease-in 2s infinite; opacity: 0; }
+@keyframes skyShoot { 0% { opacity: 0; transform: translate(0, 0) rotate(18deg); } 3% { opacity: 1; } 12%, 100% { opacity: 0; transform: translate(300px, 98px) rotate(18deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-drift, .tl-drift-back, .sky-cloud, .sky-star, .sky-shoot { animation: none !important; }
+  .tl-dusk { transition: none; }
+}
