@@ -1,0 +1,6 @@
+{
+  "name": "Thiệp Mời Tiệc Tất Niên 2027",
+  "description": "Thiệp mời động lấy cảm hứng từ nghệ thuật rối kịch và họa tiết Tết cổ truyền Bính Ngọ 2026 - Đón Đinh Mùi 2027 với bìa mở 3D, rồng phụng chuyển động và hiệu ứng lấp lánh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
